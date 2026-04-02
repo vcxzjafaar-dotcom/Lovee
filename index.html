@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اعتراف جعفر لمريم</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffc0cb; /* وردي فاتح */
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 {
+  color: #ff0000;
+  font-size: 28px;
+  margin-top: 30px;
+}
+button {
+  font-size: 18px;
+  padding: 10px 25px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+#yesBtn { background: #ff6699; color: white; }
+#noBtn  { background: #999999; color: white; }
+#container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+#hellokitty {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  width: 180px;
+  transition: transform 0.2s;
+}
+.heart {
+  position: absolute;
+  font-size: 28px;
+  animation: floatUp linear forwards;
+}
+@keyframes floatUp {
+  0% { opacity:1; transform: translate(0,0) scale(1); }
+  100% { opacity:0; transform: translate(var(--x), var(--y)) scale(1.5); }
+}
+.fadeIn { animation: fadeIn 0.8s forwards; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div id="container">
+  <h1 id="question">انتِ مريم؟</h1>
+  <button id="yesBtn">نعم</button>
+  <button id="noBtn">لا</button>
+
+  <img id="hellokitty"
+       src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG4.png"
+       alt="Hello Kitty">
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="successSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+<audio id="alertSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+const questionEl = document.getElementById('question');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn  = document.getElementById('noBtn');
+const kitty  = document.getElementById('hellokitty');
+const container = document.getElementById('container');
+
+const clickSound   = document.getElementById('clickSound');
+const successSound = document.getElementById('successSound');
+const alertSound   = document.getElementById('alertSound');
+
+let step = 0;
+let noClicks = 0;
+
+const messages = [
+  "انتِ تحبين جعفر؟",
+  "متأكدة؟😔",
+  "غلط هذا جواب غير صحيح",
+  "حاولي مرة اخرى",
+  "بعد لازم تختار نعم"
+];
+const finalMessages = [
+  "عرفت راح تختارين نعم هسة عندي كلام الج مستعدة؟",
+  "مو بكيفج لازم تختارين نعم",
+  "انتِ افضل واحلى بنية عرفتها من اليوم العرفتج بي حسيتج مميزة انتِ وشكلج وشعرج وصوتج وضحكتج كلهن شدّني الج. ف بس حاب اكلج انتِ مختلفة بحياتي واحبج ❤️"
+];
+
+function showMessage(msg){
+  questionEl.textContent = msg;
+  questionEl.classList.remove('fadeIn');
+  void questionEl.offsetWidth;
+  questionEl.classList.add('fadeIn');
+}
+
+function playClick(){ clickSound.currentTime=0; clickSound.play(); }
+function playSuccess(){ successSound.currentTime=0; successSound.play(); }
+function playAlert(){ alertSound.currentTime=0; alertSound.play(); }
+
+function createHeart(){
+  const heart = document.createElement('div');
+  heart.className='heart';
+  heart.innerText='❤️';
+  const size = 24 + Math.random()*20;
+  heart.style.fontSize = size + 'px';
+  heart.style.left = (Math.random()*window.innerWidth)+'px';
+  heart.style.top = window.innerHeight + 'px';
+  const x = (Math.random()*300 - 150)+'px';
+  const y = (-Math.random()*600 - 200)+'px';
+  heart.style.setProperty('--x', x);
+  heart.style.setProperty('--y', y);
+  container.appendChild(heart);
+  setTimeout(()=>heart.remove(),3000);
+}
+
+function createHearts(count){
+  for(let i=0;i<count;i++){
+    setTimeout(createHeart, i*80);
+  }
+}
+
+// حركة لطيفة للهيلو كيتي
+let angle = 0;
+setInterval(()=>{
+  kitty.style.transform = `translate(${Math.sin(angle)*15}px, ${Math.sin(angle*2)*6}px)`;
+  angle += 0.04;
+},50);
+
+// رمش مستمر
+let blink = true;
+setInterval(()=>{
+  kitty.style.opacity = blink ? "0.7" : "1";
+  blink = !blink;
+},600);
+
+yesBtn.addEventListener('click',()=>{
+  playClick();
+  createHearts(6);
+  if(step===0){
+    step = 1;
+    showMessage(messages[0]);
+    noClicks=0;
+  } else if(step>0 && step<=messages.length){
+    step=messages.length+1;
+    showMessage(finalMessages[2]);
+    yesBtn.style.display="none";
+    noBtn.style.display="none";
+    playSuccess();
+    createHearts(30);
+  }
+});
+
+noBtn.addEventListener('click',()=>{
+  playClick();
+  createHearts(2);
+  noClicks++;
+  if(step===0){
+    showMessage("انجبي لاتجذبين");
+  } else if(step>0 && step<=messages.length){
+    if(noClicks<=3){
+      showMessage(messages[noClicks-1]);
+      playAlert();
+    } else {
+      noBtn.style.display="none";
+      showMessage(messages[4]);
+      playAlert();
+    }
+  }
+});
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
